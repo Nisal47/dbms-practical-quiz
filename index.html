@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopSmart SQL Quiz — Junior Data Analyst Workshop</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2336;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.18);
+    --text: #e8eaf0;
+    --text-muted: #7880a0;
+    --text-dim: #4a5070;
+    --accent: #5b8ef0;
+    --accent-bg: rgba(91,142,240,0.12);
+    --green: #3dd68c;
+    --green-bg: rgba(61,214,140,0.1);
+    --red: #f26b6b;
+    --red-bg: rgba(242,107,107,0.1);
+    --amber: #f0b429;
+    --amber-bg: rgba(240,180,41,0.1);
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  /* Header */
+  .site-header {
+    width: 100%;
+    max-width: 680px;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .header-left {}
+  .logo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-bg);
+    border: 1px solid rgba(91,142,240,0.25);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+  .site-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .site-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+  .header-stats {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .stat-chip {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 10px;
+    white-space: nowrap;
+  }
+
+  /* Progress */
+  .progress-track {
+    width: 100%;
+    max-width: 680px;
+    margin-bottom: 2rem;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #7ba8f5);
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Card */
+  .card {
+    width: 100%;
+    max-width: 680px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    animation: fadeUp 0.35s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Section tag */
+  .section-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+  .section-tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid rgba(91,142,240,0.2);
+    border-radius: 6px;
+    padding: 3px 10px;
+  }
+  .q-num {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+  }
+
+  /* Scenario */
+  .scenario {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+  }
+  .scenario strong { color: var(--text); font-weight: 500; }
+
+  /* Question */
+  .question {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
+
+  .option {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.6;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    width: 100%;
+  }
+  .option:hover:not(:disabled) {
+    border-color: var(--border-hover);
+    background: var(--surface2);
+    transform: translateX(2px);
+  }
+  .option-letter {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+    background: var(--surface2);
+    border-radius: 4px;
+    padding: 2px 6px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .option-text { flex: 1; }
+
+  .option.correct {
+    border-color: rgba(61,214,140,0.4);
+    background: var(--green-bg);
+  }
+  .option.correct .option-letter {
+    background: var(--green);
+    color: #0f1117;
+  }
+  .option.wrong {
+    border-color: rgba(242,107,107,0.4);
+    background: var(--red-bg);
+  }
+  .option.wrong .option-letter {
+    background: var(--red);
+    color: #0f1117;
+  }
+  .option.reveal {
+    border-color: rgba(61,214,140,0.25);
+    background: rgba(61,214,140,0.05);
+    opacity: 0.7;
+  }
+  .option.reveal .option-letter {
+    background: rgba(61,214,140,0.3);
+    color: var(--green);
+  }
+
+  /* Feedback */
+  .feedback {
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+  .feedback.show { display: block; animation: fadeUp 0.2s ease; }
+  .feedback.correct { background: var(--green-bg); border: 1px solid rgba(61,214,140,0.25); color: #a0f0c8; }
+  .feedback.correct::before { content: '✓ Correct — '; font-weight: 600; color: var(--green); }
+  .feedback.wrong { background: var(--red-bg); border: 1px solid rgba(242,107,107,0.25); color: #f5a8a8; }
+  .feedback.wrong::before { content: '✗ Not quite — '; font-weight: 600; color: var(--red); }
+
+  /* Nav */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .score-inline {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+  .score-inline span { color: var(--accent); font-weight: 600; }
+
+  .btn-next {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 22px;
+    font-size: 14px;
+    font-family: var(--sans);
+    font-weight: 500;
+    cursor: pointer;
+    display: none;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-next:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-next.show { display: inline-block; animation: fadeUp 0.2s ease; }
+
+  /* Results screen */
+  .results {
+    width: 100%;
+    max-width: 680px;
+    display: none;
+    animation: fadeUp 0.4s ease;
+  }
+  .results.show { display: block; }
+
+  .results-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .results-score {
+    font-size: 64px;
+    font-weight: 600;
+    font-family: var(--mono);
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .results-score span { color: var(--accent); }
+  .results-pct {
+    font-size: 15px;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+  }
+  .badge {
+    display: inline-block;
+    padding: 6px 20px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+  }
+  .badge.great { background: var(--green-bg); border: 1px solid rgba(61,214,140,0.3); color: var(--green); }
+  .badge.good { background: var(--accent-bg); border: 1px solid rgba(91,142,240,0.3); color: var(--accent); }
+  .badge.keep { background: var(--amber-bg); border: 1px solid rgba(240,180,41,0.3); color: var(--amber); }
+  .results-msg { font-size: 14px; color: var(--text-muted); line-height: 1.7; max-width: 420px; margin: 0 auto 1.75rem; }
+
+  .btn-restart {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border-hover);
+    border-radius: 8px;
+    padding: 10px 28px;
+    font-size: 14px;
+    font-family: var(--sans);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-restart:hover { background: var(--surface2); border-color: var(--accent); }
+
+  /* Breakdown */
+  .breakdown-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+    padding-left: 0.25rem;
+  }
+  .breakdown-list { display: flex; flex-direction: column; gap: 8px; }
+  .breakdown-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .bd-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .bd-dot.correct { background: var(--green); }
+  .bd-dot.wrong { background: var(--red); }
+  .bd-q { flex: 1; color: var(--text-muted); line-height: 1.4; }
+  .bd-q strong { color: var(--text); display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); margin-bottom: 2px; }
+  .bd-status { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; flex-shrink: 0; }
+  .bd-status.correct { background: var(--green-bg); color: var(--green); }
+  .bd-status.wrong { background: var(--red-bg); color: var(--red); }
+
+  /* Decorative grid lines */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: linear-gradient(rgba(91,142,240,0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(91,142,240,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .site-header, .progress-track, .card, .results { position: relative; z-index: 1; }
+
+  footer {
+    margin-top: 3rem;
+    font-size: 12px;
+    color: var(--text-dim);
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (max-width: 480px) {
+    .card, .results-card { padding: 1.25rem; }
+    .results-score { font-size: 48px; }
+    .option { font-size: 11.5px; }
+    .site-title { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-left">
+    <div class="logo-pill">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4" stroke="currentColor" stroke-width="1.5"/></svg>
+      ShopSmart Retail
+    </div>
+    <div class="site-title">SQL Quiz</div>
+    <div class="site-sub">Junior Data Analyst Workshop</div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-chip">12 questions</div>
+    <div class="stat-chip">5 sections</div>
+    <div class="stat-chip">~20 min</div>
+  </div>
+</header>
+
+<div class="progress-track">
+  <div class="progress-meta">
+    <span id="progress-label">Question 1 of 12</span>
+    <span id="progress-pct">0%</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="card" id="quiz-card">
+  <div class="section-row">
+    <span class="section-tag" id="q-section">Section A</span>
+    <span class="q-num" id="q-num">01 / 12</span>
+  </div>
+  <div class="scenario" id="q-scenario"></div>
+  <div class="question" id="q-question"></div>
+  <div class="options" id="q-options"></div>
+  <div class="feedback" id="q-feedback"></div>
+  <div class="nav-row">
+    <div class="score-inline">Score: <span id="score-display">0</span> / <span id="answered-display">0</span></div>
+    <button class="btn-next" id="btn-next">Next question →</button>
+  </div>
+</div>
+
+<div class="results" id="results-screen">
+  <div class="results-card">
+    <div class="results-score" id="res-score">0<span>/12</span></div>
+    <div class="results-pct" id="res-pct">0% correct</div>
+    <div><span class="badge" id="res-badge">—</span></div>
+    <div class="results-msg" id="res-msg"></div>
+    <button class="btn-restart" onclick="restart()">Try again</button>
+  </div>
+  <div class="breakdown-title">Question breakdown</div>
+  <div class="breakdown-list" id="breakdown-list"></div>
+</div>
+
+<footer>ShopSmart Retail Pvt. Ltd. · DBMS Practical Workshop · For Educational Use Only</footer>
+
+<script>
+const questions = [
+  {
+    section: "Section A — Basic SELECT",
+    scenario: "<strong>Marketing team:</strong> We need a complete list of all registered customers — full names, email addresses, cities, join_date — for the CRM system.",
+    question: "Which query correctly retrieves all customer information?",
+    options: [
+      "SELECT FirstName, Email\nFROM Customers;",
+      "SELECT CustomerID, FirstName, LastName, Email, City, JoinDate\nFROM Customers;",
+      "SELECT *\nFROM Orders;",
+      "SELECT FirstName\nFROM Customers\nWHERE City IS NOT NULL;"
+    ],
+    correct: 1,
+    explanation: "Option B selects all relevant columns from the Customers table. Option C queries the wrong table (Orders). Option D only returns first names and excludes customers with no city."
+  },
+  {
+    section: "Section A — Basic SELECT",
+    scenario: "<strong>Operations team:</strong> We want to follow up on all orders that have not been completed — both Pending and Cancelled.",
+    question: "Which query retrieves all Pending and Cancelled orders?",
+    options: [
+      "SELECT * FROM Orders\nWHERE Status = 'Pending';",
+      "SELECT OrderID, CustomerID, OrderDate, Status\nFROM Orders\nWHERE Status IN ('Pending', 'Cancelled');",
+      "SELECT * FROM Orders\nWHERE Status != 'Completed';",
+      "SELECT * FROM Orders\nWHERE Status = 'Pending'\nOR Status = 'Cancelled';"
+    ],
+    correct: 1,
+    explanation: "Option B uses IN ('Pending', 'Cancelled') with the specific columns listed — matching the tutorial's answer. Option A only returns Pending. Options C and D are logically equivalent but use different syntax."
+  },
+  {
+    section: "Section A — Basic SELECT",
+    scenario: "<strong>Promotions team:</strong> We're planning a budget-friendly sale. List all products priced below ₹600, sorted cheapest first.",
+    question: "Which query is correct?",
+    options: [
+      "SELECT ProductName, Category, Price\nFROM Products\nWHERE Price < 600\nORDER BY Price ASC;",
+      "SELECT * FROM Products\nWHERE Price <= 600\nORDER BY Price DESC;",
+      "SELECT ProductName FROM Products\nORDER BY Price\nWHERE Price < 600;",
+      "SELECT * FROM Products\nWHERE Price < 600;"
+    ],
+    correct: 0,
+    explanation: "Option A correctly filters Price < 600 and sorts ASC (cheapest first). Option B uses <= 600 (includes ₹600) and DESC (wrong direction). Option C has invalid syntax — WHERE must come before ORDER BY. Option D is missing the sort."
+  },
+  {
+    section: "Section B — Filtering & Sorting",
+    scenario: "<strong>Investor briefing:</strong> Show me all products in the Electronics category — names, prices, and current stock levels.",
+    question: "Which query correctly retrieves the Electronics range?",
+    options: [
+      "SELECT * FROM Products\nWHERE Category LIKE 'Electronics';",
+      "SELECT ProductName, Price, StockQuantity\nFROM Products\nWHERE Category = 'Electronics';",
+      "SELECT ProductName, Price\nFROM Products\nWHERE Category = 'Electronics';",
+      "SELECT ProductName, Price, StockQuantity\nFROM Orders\nWHERE Category = 'Electronics';"
+    ],
+    correct: 1,
+    explanation: "Option B selects the correct three columns from Products with an exact match. Option C is missing StockQuantity. Option D queries the Orders table, which has no Category column. Option A uses LIKE where = is correct (no wildcard needed)."
+  },
+  {
+    section: "Section B — Filtering & Sorting",
+    scenario: "<strong>Customer service:</strong> A customer is asking about shirts. Find all products with the word 'Shirt' anywhere in the product name.",
+    question: "Which query uses the correct pattern match?",
+    options: [
+      "SELECT ProductName, Category, Price\nFROM Products\nWHERE ProductName = 'Shirt';",
+      "SELECT ProductName, Category, Price\nFROM Products\nWHERE ProductName LIKE 'Shirt%';",
+      "SELECT ProductName, Category, Price\nFROM Products\nWHERE ProductName LIKE '%Shirt%';",
+      "SELECT ProductName, Category, Price\nFROM Products\nWHERE ProductName CONTAINS 'Shirt';"
+    ],
+    correct: 2,
+    explanation: "% is a wildcard meaning 'any characters'. '%Shirt%' matches anything before or after 'Shirt' (Cotton T-Shirt, Formal Shirt). 'Shirt%' would only match names starting with Shirt. CONTAINS is not valid SQL syntax."
+  },
+  {
+    section: "Section B — Filtering & Sorting",
+    scenario: "<strong>Loyalty programme team:</strong> We want to email customers who joined in 2023 for a 'First Anniversary' campaign.",
+    question: "Which query finds all customers who registered in 2023?",
+    options: [
+      "SELECT * FROM Customers\nWHERE JoinDate = '2023';",
+      "SELECT CustomerID, FirstName, LastName, JoinDate\nFROM Customers\nWHERE JoinDate BETWEEN '2023-01-01' AND '2023-12-31';",
+      "SELECT * FROM Customers\nWHERE JoinDate > '2023-01-01';",
+      "SELECT * FROM Customers\nWHERE JoinDate IN (2023);"
+    ],
+    correct: 1,
+    explanation: "BETWEEN '2023-01-01' AND '2023-12-31' captures all dates in 2023. Option A fails — you can't compare a DATE to a year string. Option C returns 2023 onwards (includes 2024+). Option D is invalid syntax for date comparisons."
+  },
+  {
+    section: "Section C — JOINs",
+    scenario: "<strong>Accounts team:</strong> We need each order with the customer's full name and city — not just their ID number.",
+    question: "Which query correctly joins Orders and Customers?",
+    options: [
+      "SELECT o.OrderID, c.FirstName, c.City, o.OrderDate, o.Status\nFROM Orders o\nLEFT JOIN Customers c ON o.CustomerID = c.CustomerID;",
+      "SELECT o.OrderID, c.FirstName, c.City, o.OrderDate, o.Status\nFROM Orders o\nINNER JOIN Customers c ON o.OrderID = c.CustomerID;",
+      "SELECT o.OrderID, c.FirstName, c.City, o.OrderDate, o.Status\nFROM Orders o\nINNER JOIN Customers c ON o.CustomerID = c.CustomerID;",
+      "SELECT OrderID, FirstName, City, OrderDate, Status\nFROM Orders, Customers;"
+    ],
+    correct: 2,
+    explanation: "The join condition must link CustomerID in both tables. Option B wrongly joins OrderID to CustomerID — a logic error. Option D uses an implicit join with no ON condition, producing a full cartesian product (every order × every customer)."
+  },
+  {
+    section: "Section C — JOINs",
+    scenario: "<strong>Data team:</strong> Before removing inactive accounts, identify all registered customers who have never placed a single order.",
+    question: "Which query correctly finds customers with no orders?",
+    options: [
+      "SELECT c.CustomerID, c.FirstName\nFROM Customers c\nINNER JOIN Orders o ON c.CustomerID = o.CustomerID\nWHERE o.OrderID IS NULL;",
+      "SELECT c.CustomerID, c.FirstName, c.LastName, c.Email\nFROM Customers c\nLEFT JOIN Orders o ON c.CustomerID = o.CustomerID\nWHERE o.OrderID IS NULL;",
+      "SELECT * FROM Customers c\nLEFT JOIN Orders o ON c.CustomerID = o.CustomerID;",
+      "SELECT * FROM Customers\nWHERE CustomerID = 0;"
+    ],
+    correct: 1,
+    explanation: "LEFT JOIN keeps ALL customers; WHERE o.OrderID IS NULL then filters to only those with no matching order. INNER JOIN (option A) excludes unmatched rows, making the NULL check impossible. Option C returns everything without filtering."
+  },
+  {
+    section: "Section D — Aggregates",
+    scenario: "<strong>Operations manager:</strong> I need a dashboard summary — how many orders are Completed, Pending, and Cancelled right now?",
+    question: "Which query groups and counts orders by status?",
+    options: [
+      "SELECT Status, COUNT(OrderID)\nFROM Orders;",
+      "SELECT COUNT(*) AS NumberOfOrders\nFROM Orders\nGROUP BY Status;",
+      "SELECT Status, COUNT(*) AS NumberOfOrders\nFROM Orders\nGROUP BY Status\nORDER BY NumberOfOrders DESC;",
+      "SELECT Status FROM Orders\nWHERE COUNT(*) > 0;"
+    ],
+    correct: 2,
+    explanation: "Option C includes Status in SELECT, uses GROUP BY Status, and sorts by count. Option A is missing GROUP BY — errors in most databases. Option B omits Status from SELECT so you can't see which count belongs to which status. Option D misuses COUNT in WHERE — aggregate functions belong in HAVING, not WHERE."
+  },
+  {
+    section: "Section D — Aggregates",
+    scenario: "<strong>Finance team:</strong> How much revenue has each product generated? Revenue = SUM(Quantity × UnitPrice). Show highest first.",
+    question: "Which query calculates revenue per product correctly?",
+    options: [
+      "SELECT p.ProductName,\n  SUM(oi.Quantity * oi.UnitPrice) AS TotalRevenue\nFROM OrderItems oi\nINNER JOIN Products p ON oi.ProductID = p.ProductID\nGROUP BY p.ProductName\nORDER BY TotalRevenue DESC;",
+      "SELECT p.ProductName, COUNT(oi.Quantity) AS TotalRevenue\nFROM OrderItems oi\nINNER JOIN Products p ON oi.ProductID = p.ProductID\nGROUP BY p.ProductName;",
+      "SELECT ProductName, SUM(UnitPrice) AS TotalRevenue\nFROM Products\nGROUP BY ProductName;",
+      "SELECT p.ProductName, oi.Quantity * oi.UnitPrice AS TotalRevenue\nFROM OrderItems oi\nINNER JOIN Products p ON oi.ProductID = p.ProductID;"
+    ],
+    correct: 0,
+    explanation: "Option A correctly uses SUM(Quantity * UnitPrice) on joined tables, grouped by product, sorted descending. Option B uses COUNT instead of SUM. Option C sums only the unit price from the Products table — not actual sales. Option D shows per-row line totals, not grouped sums."
+  },
+  {
+    section: "Section D — Aggregates",
+    scenario: "<strong>Website team:</strong> We want a 'Featured Categories' section — but only for categories that have at least 3 products.",
+    question: "Which query uses HAVING correctly?",
+    options: [
+      "SELECT Category, COUNT(*) AS NumberOfProducts\nFROM Products\nWHERE COUNT(*) > 2\nGROUP BY Category;",
+      "SELECT Category, COUNT(*) AS NumberOfProducts\nFROM Products\nGROUP BY Category\nHAVING COUNT(*) > 2;",
+      "SELECT Category FROM Products\nGROUP BY Category\nHAVING NumberOfProducts > 2;",
+      "SELECT Category, COUNT(*)\nFROM Products\nHAVING COUNT(*) > 2;"
+    ],
+    correct: 1,
+    explanation: "HAVING filters groups after GROUP BY. You cannot use aggregate functions in WHERE (eliminates option A). Option C references the alias 'NumberOfProducts' in HAVING — not supported in MySQL. Option D is missing GROUP BY entirely."
+  },
+  {
+    section: "Final Challenge",
+    scenario: "<strong>Manager's request:</strong> \"I need the top 3 products by total units sold. Buyers are asking what to restock first.\"",
+    question: "Which query correctly solves this challenge?",
+    options: [
+      "SELECT p.ProductName,\n  SUM(oi.Quantity) AS TotalUnitsSold\nFROM OrderItems oi\nINNER JOIN Products p ON oi.ProductID = p.ProductID\nGROUP BY p.ProductID, p.ProductName\nORDER BY TotalUnitsSold DESC\nLIMIT 3;",
+      "SELECT p.ProductName,\n  COUNT(oi.Quantity) AS TotalUnitsSold\nFROM OrderItems oi\nINNER JOIN Products p ON oi.ProductID = p.ProductID\nGROUP BY p.ProductName\nORDER BY TotalUnitsSold DESC\nLIMIT 3;",
+      "SELECT TOP 3 p.ProductName,\n  SUM(oi.Quantity) AS TotalUnitsSold\nFROM OrderItems oi\nINNER JOIN Products p ON oi.ProductID = p.ProductID\nGROUP BY p.ProductName;",
+      "SELECT p.ProductName,\n  SUM(oi.Quantity) AS TotalUnitsSold\nFROM Products p\nINNER JOIN OrderItems oi ON oi.ProductID = p.ProductID\nORDER BY TotalUnitsSold DESC\nLIMIT 3;"
+    ],
+    correct: 0,
+    explanation: "SUM(Quantity) totals units sold; LIMIT 3 restricts to the top three. Option B uses COUNT (counts rows) instead of SUM (adds quantities). Option C uses TOP 3 syntax (SQL Server only — not MySQL). Option D is missing GROUP BY, so SUM aggregates everything into one row."
+  }
+];
+
+const letters = ['A', 'B', 'C', 'D'];
+let current = 0, score = 0, answered = false;
+const history = [];
+
+function render() {
+  const q = questions[current];
+  const pct = Math.round((current / questions.length) * 100);
+
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `Question ${current + 1} of ${questions.length}`;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('q-section').textContent = q.section;
+  document.getElementById('q-num').textContent = String(current + 1).padStart(2, '0') + ' / ' + questions.length;
+  document.getElementById('q-scenario').innerHTML = q.scenario;
+  document.getElementById('q-question').textContent = q.question;
+
+  const optContainer = document.getElementById('q-options');
+  optContainer.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span class="option-text">${opt.replace(/\n/g, '\n')}</span>`;
+    btn.style.whiteSpace = 'pre-wrap';
+    btn.onclick = () => choose(i);
+    optContainer.appendChild(btn);
+  });
+
+  const fb = document.getElementById('q-feedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.className = 'btn-next';
+  nextBtn.textContent = current + 1 < questions.length ? 'Next question →' : 'See results →';
+
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('answered-display').textContent = current;
+
+  document.getElementById('quiz-card').style.animation = 'none';
+  void document.getElementById('quiz-card').offsetWidth;
+  document.getElementById('quiz-card').style.animation = '';
+
+  answered = false;
+}
+
+function choose(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const correct = q.correct;
+  const isCorrect = idx === correct;
+  if (isCorrect) score++;
+  history.push({ q: current, correct: isCorrect });
+
+  const btns = document.querySelectorAll('.option');
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correct && i !== idx) btn.classList.add('reveal');
+    if (i === idx && isCorrect) btn.classList.add('correct');
+    if (i === idx && !isCorrect) btn.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('q-feedback');
+  fb.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong') + ' show';
+  fb.textContent = q.explanation;
+
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.classList.add('show');
+
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('answered-display').textContent = current + 1;
+}
+
+function next() {
+  current++;
+  if (current >= questions.length) {
+    showResults();
+  } else {
+    render();
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz-card').style.display = 'none';
+  document.getElementById('progress-track').style.display = 'none';
+  const rs = document.getElementById('results-screen');
+  rs.classList.add('show');
+
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('res-score').innerHTML = score + '<span>/' + questions.length + '</span>';
+  document.getElementById('res-pct').textContent = pct + '% correct';
+
+  const badge = document.getElementById('res-badge');
+  const msg = document.getElementById('res-msg');
+  if (pct >= 90) {
+    badge.className = 'badge great'; badge.textContent = 'Excellent';
+    msg.textContent = 'Outstanding SQL skills! You have a strong grasp of SELECT queries, JOINs, and aggregate functions. You\'re ready to tackle real-world data problems.';
+  } else if (pct >= 70) {
+    badge.className = 'badge good'; badge.textContent = 'Good work';
+    msg.textContent = 'Solid understanding overall. Review the questions you missed, re-run those queries in your database tool, and check the answer key in Part 4 of the tutorial.';
+  } else {
+    badge.className = 'badge keep'; badge.textContent = 'Keep practising';
+    msg.textContent = 'No worries — SQL takes practice. Focus on JOINs and aggregate functions (Sections C and D), then re-attempt the Final Challenges with the tutorial open.';
+  }
+
+  const list = document.getElementById('breakdown-list');
+  list.innerHTML = '';
+  history.forEach((h, i) => {
+    const q = questions[h.q];
+    const item = document.createElement('div');
+    item.className = 'breakdown-item';
+    item.innerHTML = `
+      <div class="bd-dot ${h.correct ? 'correct' : 'wrong'}"></div>
+      <div class="bd-q"><strong>${q.section}</strong>${q.question}</div>
+      <span class="bd-status ${h.correct ? 'correct' : 'wrong'}">${h.correct ? 'Correct' : 'Wrong'}</span>
+    `;
+    list.appendChild(item);
+  });
+
+  document.getElementById('progress-label').textContent = 'Quiz complete';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = '100%';
+}
+
+function restart() {
+  current = 0; score = 0; answered = false; history.length = 0;
+  document.getElementById('results-screen').classList.remove('show');
+  document.getElementById('quiz-card').style.display = '';
+  document.getElementById('progress-track').style.display = '';
+  render();
+}
+
+document.getElementById('btn-next').addEventListener('click', next);
+render();
+</script>
+</body>
+</html>
